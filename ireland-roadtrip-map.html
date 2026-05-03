@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Irland Roadtrip – Reisekarte</title>
+
+  <!-- Leaflet CSS (lokal) -->
+  <link rel="stylesheet" href="leaflet.css">
+
+  <!-- Eigenes CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════ -->
+  <header id="header">
+    <div>
+      <h1>Irland Autorundreise – Reisekarte</h1>
+      <div class="header-sub">12–14 Tage · 4 Basisorte · Datenbasiert &amp; transparent</div>
+    </div>
+    <div id="header-controls">
+      <button class="btn btn-secondary" id="btn-fit-route" title="Gesamtroute anzeigen">Gesamtroute</button>
+    </div>
+  </header>
+
+  <!-- ═══ HAUPT-BEREICH ════════════════════════════════════ -->
+  <div id="main">
+
+    <!-- ─── KARTE ──────────────────────────────────────── -->
+    <div id="map"></div>
+
+    <!-- ─── SIDEBAR ───────────────────────────────────── -->
+    <aside id="sidebar">
+
+      <!-- Tabs -->
+      <nav id="sidebar-tabs">
+        <button class="tab-btn active" data-tab="route-panel">Route</button>
+        <button class="tab-btn" data-tab="filter-panel">Filter</button>
+        <button class="tab-btn" data-tab="list-panel">Liste</button>
+        <button class="tab-btn" data-tab="transfer-panel">Transfers</button>
+        <button class="tab-btn" data-tab="methodik-panel">Methodik</button>
+      </nav>
+
+      <!-- Tab-Inhalte -->
+      <div id="sidebar-content">
+
+        <!-- ── Statistikbox (immer sichtbar) ─────────── -->
+        <div id="stats-box">
+          <h3>Sichtbare Einträge</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-label">Basisorte</span>
+              <span class="stat-value" id="stat-bases">–</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Wanderungen</span>
+              <span class="stat-value" id="stat-hikes">–</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">GF-Einträge</span>
+              <span class="stat-value" id="stat-gf">–</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Highlights</span>
+              <span class="stat-value" id="stat-highlights">–</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Transfers</span>
+              <span class="stat-value" id="stat-transfers">–</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: Route ════════════════════════════════ -->
+        <div id="route-panel" class="tab-panel active">
+          <!-- Wird durch app.js befüllt -->
+          <div class="no-results">Lade Daten…</div>
+        </div>
+
+        <!-- ══ TAB: Filter ═══════════════════════════════ -->
+        <div id="filter-panel" class="tab-panel">
+          <h2>Filter</h2>
+
+          <!-- Hauptkategorien -->
+          <div class="filter-section">
+            <div class="filter-section-title">Hauptkategorien</div>
+            <div class="filter-group">
+              <label>
+                <input type="checkbox" id="filter-bases" checked>
+                <span class="chip-dot" style="background:#1a3a6a;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                Basisorte anzeigen
+              </label>
+              <label>
+                <input type="checkbox" id="filter-hikes" checked>
+                <span class="chip-dot" style="background:#2a7a3a;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                Wanderungen anzeigen
+              </label>
+              <label>
+                <input type="checkbox" id="filter-gf" checked>
+                <span class="chip-dot" style="background:#c87a1a;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                Essen / Glutenfreie Optionen anzeigen
+              </label>
+              <label>
+                <input type="checkbox" id="filter-highlights" checked>
+                <span class="chip-dot" style="background:#6a3a9a;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                Highlights anzeigen
+              </label>
+              <label>
+                <input type="checkbox" id="filter-transfers" checked>
+                <span class="chip-dot" style="background:#4a7a9a;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                Transferstrecken anzeigen
+              </label>
+            </div>
+          </div>
+
+          <!-- Region -->
+          <div class="filter-section">
+            <div class="filter-section-title">Region</div>
+            <div class="filter-group">
+              <select id="filter-region">
+                <option value="all">Alle Regionen</option>
+                <option value="Killarney">Killarney</option>
+                <option value="Dingle Peninsula">Dingle Peninsula</option>
+                <option value="Clare Coast">Clare Coast</option>
+                <option value="Clare / Burren">Clare / Burren</option>
+                <option value="Loop Head Peninsula">Loop Head Peninsula</option>
+                <option value="Connemara">Connemara</option>
+                <option value="Galway">Galway</option>
+                <option value="Kerry">Kerry</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Wanderungen – Detailfilter -->
+          <div class="filter-section">
+            <div class="filter-section-title">Wanderungen – Gelände</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="hike-terrain" value="coast"> Küstenwanderungen</label>
+              <label><input type="checkbox" data-group="hike-terrain" value="mountains"> Bergwanderungen</label>
+              <label><input type="checkbox" data-group="hike-terrain" value="mixed"> Gemischte Touren</label>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Wanderungen – Schwierigkeit</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="hike-difficulty" value="easy"> Leicht</label>
+              <label><input type="checkbox" data-group="hike-difficulty" value="moderate"> Mittel</label>
+              <label><input type="checkbox" data-group="hike-difficulty" value="moderate_challenging"> Mittel-anspruchsvoll</label>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Wanderungen – Dauer</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="hike-duration" value="under_2h"> Bis 2 Stunden</label>
+              <label><input type="checkbox" data-group="hike-duration" value="2_to_4h"> 2 bis 4 Stunden</label>
+              <label><input type="checkbox" data-group="hike-duration" value="over_4h"> Über 4 Stunden</label>
+            </div>
+          </div>
+
+          <!-- GF – Detailfilter -->
+          <div class="filter-section">
+            <div class="filter-section-title">Glutenfrei – Typ</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="gf-type" value="restaurant"> Restaurants</label>
+              <label><input type="checkbox" data-group="gf-type" value="hotel"> Hotels</label>
+              <label><input type="checkbox" data-group="gf-type" value="guesthouse"> Guesthouses / B&amp;Bs</label>
+              <label><input type="checkbox" data-group="gf-type" value="general_region_note"> Allgemeine regionale Hinweise</label>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Glutenfrei – GF-Status</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="gf-status" value="confirmed_options"> GF-Optionen bestätigt</label>
+              <label><input type="checkbox" data-group="gf-status" value="on_request"> GF auf Anfrage</label>
+              <label><input type="checkbox" data-group="gf-status" value="general_good_availability"> Allgemein gute Versorgung</label>
+              <label><input type="checkbox" data-group="gf-status" value="unclear"> Unklar / vor Ort prüfen</label>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Glutenfrei – Verlässlichkeit</div>
+            <div class="filter-group">
+              <label><input type="checkbox" data-group="gf-reliability" value="confirmed">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2a8a3a;margin-right:3px;"></span>
+                Bestätigt
+              </label>
+              <label><input type="checkbox" data-group="gf-reliability" value="general">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c8a020;margin-right:3px;"></span>
+                Allgemeiner Hinweis
+              </label>
+              <label><input type="checkbox" data-group="gf-reliability" value="to_verify">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c83030;margin-right:3px;"></span>
+                Zu prüfen
+              </label>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="filter-buttons">
+            <button class="btn btn-reset" id="btn-reset-filters">Alle Filter zurücksetzen</button>
+            <button class="btn btn-secondary" id="btn-only-hikes">Nur Wanderungen</button>
+            <button class="btn btn-secondary" id="btn-only-gf">Nur Essen / GF</button>
+          </div>
+
+        </div><!-- /filter-panel -->
+
+        <!-- ══ TAB: Liste ════════════════════════════════ -->
+        <div id="list-panel" class="tab-panel">
+          <div class="info-box">Klick auf einen Eintrag zentriert die Karte auf diesen Ort.</div>
+          <div id="list-content">
+            <div class="no-results">Lade Daten…</div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: Transfers ════════════════════════════ -->
+        <div id="transfer-panel" class="tab-panel">
+          <h2 style="font-size:0.9rem;font-weight:700;color:#1a3a4a;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #1a7a9a;">Transferstrecken</h2>
+          <div class="info-box">
+            Alle Distanz- und Fahrzeitangaben sind <strong>Näherungswerte</strong>. Bitte vor Reise mit aktuellem Kartendienst prüfen.
+            Gestrichelte Linien auf der Karte = Fähre enthalten.
+          </div>
+          <div id="transfer-table-wrap">
+            <div class="no-results">Lade Daten…</div>
+          </div>
+          <div id="transfer-summary" style="font-size:0.78rem;color:#555;margin-top:8px;font-style:italic;"></div>
+
+          <div class="list-section-title" style="margin-top:16px;">Fähre Tarbert–Killimer</div>
+          <div class="info-box">
+            <strong>Shannon-Fähre Tarbert (Kerry) → Killimer (Clare)</strong><br>
+            Überfahrt ca. 20 Minuten. Spart ca. 100 km Umweg über Limerick.
+            Abfahrten stündlich (saisonal variabel). Fahrplan und Buchung bitte vor Reise prüfen:
+            <a href="https://www.shannonferries.com" target="_blank" rel="noopener">shannonferries.com</a>
+            (externer Link, nicht verifiziert – bitte selbst prüfen).
+          </div>
+        </div>
+
+        <!-- ══ TAB: Methodik ═════════════════════════════ -->
+        <div id="methodik-panel" class="tab-panel">
+          <!-- Wird durch app.js befüllt -->
+          <div class="no-results">Lade Daten…</div>
+        </div>
+
+      </div><!-- /sidebar-content -->
+    </aside><!-- /sidebar -->
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ─── Leaflet JS (lokal) ───────────────────────────────────── -->
+<script src="leaflet.js"></script>
+
+<!-- ─── App JS ─────────────────────────────────────────────── -->
+<script src="app.js"></script>
+
+</body>
+</html>
